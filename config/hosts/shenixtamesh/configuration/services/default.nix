@@ -1,5 +1,8 @@
 {
-  imports = [ ./web ];
+  imports = [
+    ./web
+    ./tailscale.nix
+  ];
 
   services = {
     blueman.enable = true;
