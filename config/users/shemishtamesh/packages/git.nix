@@ -83,6 +83,7 @@
       ignores = [
         ".venv"
         ".envrc"
+        ".direnv"
         ".claude"
         ".pi"
         "*.generated-jupytext.*"
