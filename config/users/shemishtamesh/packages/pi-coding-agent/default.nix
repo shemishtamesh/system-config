@@ -251,6 +251,12 @@ in
         maxSubagentDepth = 1;
       };
 
+  home.file."${cfg.configDir}/extensions/remote-pi/config.json".source =
+    jsonFormat.generate "remote-pi-config.json"
+      {
+        relay = "http://100.64.0.1:4047";
+      };
+
   home.file."${cfg.configDir}/skills/isolated-clone".source = ./skills/isolated-clone;
   home.file."${cfg.configDir}/skills/memory-maintenance".source = ./skills/memory-maintenance;
 

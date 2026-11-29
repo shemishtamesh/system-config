@@ -5,5 +5,6 @@
     ./sketchybar.nix
     # ./podman.nix
     ./ollama.nix
+    ./tailscale.nix
   ];
 }
