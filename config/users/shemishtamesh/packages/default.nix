@@ -132,8 +132,8 @@ let
     };
     shemishtamac = {
       modules = [
-        ./karabiner-elements.nix
         ./databricks.nix
+        # ./karabiner.nix
       ];
       packages = with pkgs; [
         google-cloud-sdk
