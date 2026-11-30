@@ -159,6 +159,13 @@ in
           (mkBind "${mod} + SHIFT + e" "window.move" { workspace = "emptym"; } null)
           (mkBind "${mod} + o" "focus" { workspace = "previous"; } null)
 
+          (mkFnBind "${mod} + ALT + 0" /* lua */ ''
+            local special_ws = hl.get_active_special_workspace()
+            if special_ws then
+              hl.dispatch(hl.dsp.window.move({ workspace = hl.get_active_monitor().active_workspace }))
+            end
+          '' null)
+
           (mkBind "${mod} + mouse_down" "focus" { workspace = "m+1"; } null)
           (mkBind "${mod} + mouse_up" "focus" { workspace = "m-1"; } null)
           (mkFnBind "${mod} + CTRL + 0" /* lua */ ''

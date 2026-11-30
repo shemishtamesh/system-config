@@ -5,13 +5,8 @@
     api = "openai-completions";
     apiKey = "ollama";
     models = {
-      "ornith:latest" = { };
-      ornith = {
-        supportsThinking = true;
-      };
-      "gemma4:26b" = {
-        supportsThinking = true;
-      };
+      ornith.supportsThinking = true;
+      "gpt-oss:20b".supportsThinking = true;
     };
   };
 

@@ -6,6 +6,7 @@
   programs.nixcord = {
     enable = true;
     discord.vencord.enable = true;
+    discord.openASAR.enable = false; # temporary fix
     # discord.autoscroll.enable = true;
     config = {
       frameless = true;

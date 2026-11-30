@@ -933,11 +933,11 @@
         "nixvim": "nixvim_2"
       },
       "locked": {
-        "lastModified": 1795614174,
-        "narHash": "sha256-ibl4stxW0mwKK+A76eM6S9AwaGi5lCDKwFKr1k26dLc=",
+        "lastModified": 1796018072,
+        "narHash": "sha256-tPdNPYjT1gRnJ+W4gyZpq81ZJHNnH0vPBR2usyLh2nk=",
         "owner": "shemishtamesh",
         "repo": "nixvim-flake",
-        "rev": "c60c15d07e73936a4942b2286d1b5446e64c6c55",
+        "rev": "f974f69fab7b2f27933162f8f9415cbec6fe7229",
         "type": "github"
       },
       "original": {

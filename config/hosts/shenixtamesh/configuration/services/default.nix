@@ -1,3 +1,4 @@
+{ pkgs, ... }:
 {
   imports = [
     ./web
@@ -37,7 +38,6 @@
       alsa.enable = true;
       alsa.support32Bit = true;
       pulse.enable = true;
-      jack.enable = true;
       wireplumber.enable = true;
 
       # use the example session manager (no others are packaged yet so this is enabled by default,
@@ -48,4 +48,7 @@
     playerctld.enable = true;
 
   };
+  environment.systemPackages = with pkgs; [
+    pipewire.jack
+  ];
 }

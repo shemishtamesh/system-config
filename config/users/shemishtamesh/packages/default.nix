@@ -33,6 +33,7 @@ let
     ./cliamp
   ];
   shared_packages = with pkgs; [
+    ncdu
     libqalculate
     ripgrep
     fd

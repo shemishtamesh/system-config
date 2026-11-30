@@ -305,20 +305,22 @@ let
   expandHome = path: pkgs.lib.replaceStrings [ "~" ] [ config.home.homeDirectory ] path;
   externalPaths = paths: map expandHome (builtins.filter (path: path != ".") paths);
 
-  pathRules =
-    action: state: paths:
-    pkgs.lib.listToAttrs (
+  pathRules = action: state: paths: {
+    ${action} = pkgs.lib.listToAttrs (
       pkgs.lib.concatMap (path: [
         {
-          name = "${action}:${path}";
+          name = path;
           value = state;
         }
         {
-          name = "${action}:${path}/*";
+          name = "${path}/*";
           value = state;
         }
       ]) paths
     );
+  };
+
+  mergeRules = builtins.foldl' pkgs.lib.recursiveUpdate { };
 
   nativeFileTools = [
     "read"
@@ -334,7 +336,7 @@ let
     "./.pi"
   ];
 
-  nativeToolDenies = pkgs.lib.mergeAttrsList (
+  nativeToolDenies = mergeRules (
     (map (tool: pathRules tool "deny" secretFiles) nativeFileTools)
     ++ (map (tool: pathRules tool "deny" writeDenyPaths) nativeWriteTools)
     ++ (map (tool: pathRules tool "deny" (externalPaths readOnlyPaths)) nativeWriteTools)
@@ -399,30 +401,32 @@ in
   piPermissionConfig = {
     debugLog = false;
     yoloMode = false;
-    permission = {
-      "*" = "allow";
-      grep = "deny";
-      find = "deny";
-      bash = bashDenyPatterns // {
+    permission = mergeRules [
+      {
         "*" = "allow";
-      };
-      external_directory = "deny";
-    }
-    // nativeToolDenies
-    // pkgs.lib.mergeAttrsList (
-      map (
-        tool:
-        pathRules tool "allow" (
-          map (
-            path:
-            if pkgs.lib.hasPrefix "/" path || pkgs.lib.hasPrefix "~/" path then
-              expandHome path
-            else
-              "**/${path}"
-          ) memoryPaths
-        )
-      ) nativeWriteTools
-    )
-    // externalAllowRules;
+        grep = "deny";
+        find = "deny";
+        bash = bashDenyPatterns // {
+          "*" = "allow";
+        };
+        external_directory."*" = "deny";
+      }
+      nativeToolDenies
+      (mergeRules (
+        map (
+          tool:
+          pathRules tool "allow" (
+            map (
+              path:
+              if pkgs.lib.hasPrefix "/" path || pkgs.lib.hasPrefix "~/" path then
+                expandHome path
+              else
+                "**/${path}"
+            ) memoryPaths
+          )
+        ) nativeWriteTools
+      ))
+      externalAllowRules
+    ];
   };
 }
