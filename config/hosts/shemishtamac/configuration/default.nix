@@ -45,13 +45,18 @@
     keyboard = {
       enableKeyMapping = true;
       userKeyMapping = [
-        # Caps Lock -> Escape
         {
+          # Caps Lock -> Escape
           HIDKeyboardModifierMappingSrc = 30064771129; # 0x700000039
           HIDKeyboardModifierMappingDst = 30064771113; # 0x700000029
         }
-        # Left Command -> Left Shift
         {
+          # Left Shift -> Fn
+          HIDKeyboardModifierMappingSrc = 30064771297; # 0x7000000E1
+          HIDKeyboardModifierMappingDst = 1095216660483; # 0xFF00000003
+        }
+        {
+          # Left Command -> Left Shift
           HIDKeyboardModifierMappingSrc = 30064771299; # 0x7000000E3
           HIDKeyboardModifierMappingDst = 30064771297; # 0x7000000E1
         }
