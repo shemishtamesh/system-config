@@ -35,11 +35,6 @@ let
     "git push --mirror*" = "deny";
     "git push --tags*" = "deny";
 
-    # git credential/hook persistence
-    "git config*" = "deny";
-    ".git/hooks*" = "deny";
-    ".gitmodules*" = "deny";
-
     # GitHub CLI: deny create/edit/mutate/comment (read ops stay allowed)
     # repos
     "gh repo create*" = "deny";
@@ -401,6 +396,34 @@ in
   piPermissionConfig = {
     debugLog = false;
     yoloMode = false;
+    commandEffects =
+      pkgs.lib.genAttrs
+        [
+          "opencode"
+          "gh"
+          "curl"
+          "wget"
+          "nix"
+          "nix-build"
+          "nix-instantiate"
+          "npm"
+          "npx"
+          "pnpm"
+          "yarn"
+          "bun"
+          "uv"
+          "pip"
+          "pip3"
+          "cargo"
+          "go"
+          "node"
+          "deno"
+          "python"
+          "python3"
+        ]
+        (_: {
+          effects = [ ];
+        });
     permission = mergeRules [
       {
         "*" = "allow";
