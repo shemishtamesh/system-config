@@ -75,6 +75,15 @@ in
       export GEMINI_API_KEY="$(cat ${config.sops.secrets."google/gemini/general_api_key".path})"
       export KILO_API_KEY="$(cat ${config.sops.secrets."kilo/general_api_key".path})"
 
+      # Avoid /etc symlink traversal inside Landstrip. Resolve the current
+      # generation at startup rather than embedding its store hash.
+      ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+        pi_nix_conf_dir="$(${pkgs.coreutils}/bin/realpath -e /etc/static/nix)" || exit 1
+        export NIX_CONF_DIR="$pi_nix_conf_dir"
+      ''}
+      export NIX_SSL_CERT_FILE="${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
+      export SSL_CERT_FILE="$NIX_SSL_CERT_FILE"
+
       # mutable memory can't be a read only link
       mkdir -p ${pkgs.lib.escapeShellArg globalMemoryDir} .pi/memory
 
@@ -195,6 +204,7 @@ in
         "npm:@hk_net/remote-pi@0.9.0"
         "npm:privateer-speak@0.8.0"
         "npm:pi-keep-going@1.2.0"
+        "npm:pi-btw@0.8.1"
         ./provider-filters
         ./session-tmp
       ];
