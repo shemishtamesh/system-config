@@ -197,6 +197,8 @@ in
         "npm:pi-observational-memory@3.1.4"
         "npm:pi-context-prune@3.2.1"
         "npm:@gotgenes/pi-permission-system@44.0.2"
+        # Register mandatory security hooks before subagents starts its session handlers.
+        ./required-child-security
         "npm:pi-subagents@0.90.0"
         "npm:pi-web-access@0.48.0"
         "npm:@specode/pi-subscription-usage@1.5.0"
@@ -204,7 +206,8 @@ in
         "npm:@hk_net/remote-pi@0.9.0"
         "npm:privateer-speak@0.8.0"
         "npm:pi-keep-going@1.2.0"
-        "npm:pi-btw@0.8.1"
+        # Tool-free, ephemeral side questions; pin the reviewed upstream revision.
+        "git:github.com/Fatih0234/btw@931930656e8d101b20d3155550f77832237d35ee"
         ./provider-filters
         ./session-tmp
       ];

@@ -1,0 +1,13 @@
+{
+  "name": "pi-required-child-security",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mandatory permission extension for native pi-subagents children",
+  "type": "module",
+  "pi": {
+    "extensions": ["./index.ts"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  }
+}
