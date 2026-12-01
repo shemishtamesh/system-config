@@ -32,10 +32,10 @@
 }:
 stdenv.mkDerivation {
   pname = "learnharness";
-  version = "0.6.1";
+  version = "0.7.0";
   src = fetchurl {
-    url = "https://github.com/amosblomqvist/learnharness/releases/download/v0.6.1/LearnHarness-0.6.1-amd64.deb";
-    hash = "sha256-LIZbewtw8c6p/EBVivA5l2i3uZZFf7b4HWKLLdJCzl0=";
+    url = "https://github.com/amosblomqvist/learnharness/releases/download/v0.7.0/LearnHarness-0.7.0-amd64.deb";
+    hash = "sha256-NlUJsznG0ZGRtvj8wwv2HdO0yHQhT7BIbu3h7hBTJtY=";
   };
   nativeBuildInputs = [
     dpkg
