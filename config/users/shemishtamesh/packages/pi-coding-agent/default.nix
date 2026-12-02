@@ -183,6 +183,9 @@ in
       theme = "stylix";
       showHardwareCursor = true;
       terminal.showTerminalProgress = true;
+      terminal.showImages = true;
+      images.blockImages = false;
+      quietStartup = true;
       steeringMode = "all";
       treeFilterMode = "user-only";
       defaultProjectTrust = "ask";
@@ -237,13 +240,14 @@ in
     suppressDesktopNotificationsWhenDashboardOpen = false;
   };
 
-  home.file."${cfg.configDir}/context-prune/settings.json".source =
+  home.file."${cfg.configDir}/../.pi/agent/context-prune/settings.json".source =
     jsonFormat.generate "pi-context-prune-settings.json"
       {
         enabled = true;
         showPruneStatusLine = false;
         notifySkipped = false;
         summarizerModel = "default";
+        pruneOn = "agent-message";
       };
 
   home.file."${cfg.configDir}/keybindings.json".source =
