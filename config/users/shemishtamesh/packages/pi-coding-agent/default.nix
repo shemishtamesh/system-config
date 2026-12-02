@@ -55,7 +55,7 @@ in
           (with pkgs; [
             bash
             nodejs
-            opencode
+            # opencode
             python3
             gnumake
             gcc
@@ -200,7 +200,7 @@ in
         "npm:pi-subagents@0.90.0"
         "npm:pi-web-access@0.48.0"
         "npm:@specode/pi-subscription-usage@1.5.0"
-        "npm:pi-opencode-cli-bridge@0.2.23"
+        # "npm:pi-opencode-cli-bridge@0.2.23"
         "npm:@hk_net/remote-pi@0.9.0"
         "npm:privateer-speak@0.8.0"
         "npm:pi-keep-going@1.2.0"
