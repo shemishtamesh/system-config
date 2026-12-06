@@ -281,7 +281,6 @@ let
     "~/.config/git/config"
     "~/.cache/fontconfig/"
     "${agentConfigDir}/AGENTS.md"
-    "${agentConfigDir}/sessions"
     "/etc/passwd"
     "/etc/resolv.conf"
     "/etc/nix/registry.json"
