@@ -15,8 +15,10 @@
     ''; # external monitor brightness control
 
     displayManager.gdm.enable = true;
-    desktopManager.gnome.enable = true;
+    desktopManager.gnome.enable = false;
     gnome = {
+      core-apps.enable = true;
+      core-os-services.enable = true;
       gnome-keyring.enable = true;
     };
 

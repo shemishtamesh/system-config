@@ -65,64 +65,38 @@ let
         ./hyprland
         ./learnharness
         ./hypridle.nix
-        # ./hyprlock.nix
-        # ./hyprpaper.nix
         ./hyprcursor.nix
-        # ./hyprlauncher.nix
-        # ./rofi.nix
-        # ./waybar.nix
         ./cliphist.nix
         ./noctalia.nix
-        # ./anyrun.nix
         ./quickshell
-        # ./wlogout.nix
-        # ./dunst.nix
         ./notification-log.nix
         ./easyeffects.nix
         ./transmission.nix
         ./spotify.nix
         ./protonup.nix
         ./nixcord.nix
-        # ./anki
         ./ssh.nix
         ./kdeconnect.nix
         ./zathura.nix
-        # ./silverbullet.nix
-        # ./voxtype.nix
-        # ./flatpak.nix
       ];
       packages = with pkgs; [
-        # (callPackage ./ohrrpgce { })
         cht-sh
-        # tetrio-desktop  # doesn't launch
-        # furnace
         (stable-pkgs.bottles.override { removeWarningPopup = true; })
-        stable-pkgs.blender
-        stable-pkgs.openscad
         audacity
-        musescore
-        stable-pkgs.lmms
-        stable-pkgs.krita
         stable-pkgs.aseprite
         imv
         pulsemixer
-        stable-pkgs.inkscape
         hyprpicker
         hyprshot
         wl-clipboard
-        stable-pkgs.gimp
         obs-studio
         stable-pkgs.libreoffice
-        # smassh
-        # slides
         difftastic
         altus
         pavucontrol
         cliphist
-        vlc
         qpwgraph
         transmission_4-gtk
-        airshipper
         stable-pkgs.solarus-quest-editor
         scrcpy
         android-tools
@@ -134,7 +108,6 @@ let
     shemishtamac = {
       modules = [
         ./databricks.nix
-        # ./karabiner.nix
       ];
       packages = with pkgs; [
         google-cloud-sdk

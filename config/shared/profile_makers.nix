@@ -5,7 +5,6 @@
   home-manager,
   sops-nix,
   stylix,
-  hyprland,
   ...
 }@inputs:
 let
@@ -147,9 +146,6 @@ in
 {
   mkNixosSystem = mkSystem {
     system_type = "nixos";
-    modules = [
-      hyprland.nixosModules.default
-    ];
   };
   mkDarwinSystem = mkSystem {
     system_type = "darwin";

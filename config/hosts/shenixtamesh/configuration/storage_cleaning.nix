@@ -1,4 +1,6 @@
 {
+  services.journald.settings.Journal.SystemMaxUse = "2G";
+
   nix = {
     gc = {
       automatic = true;

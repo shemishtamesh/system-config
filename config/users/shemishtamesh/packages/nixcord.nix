@@ -6,21 +6,17 @@
   programs.nixcord = {
     enable = true;
     discord.vencord.enable = true;
-    discord.openASAR.enable = false; # temporary fix
-    # discord.autoscroll.enable = true;
     config = {
       frameless = true;
       disableMinSize = true;
       plugins = {
         callTimer.enable = true;
         copyFileContents.enable = true;
-        # iLoveSpam.enable = true;
         imageZoom.enable = true;
         implicitRelationships.enable = true;
         mentionAvatars.enable = true;
         messageLinkEmbeds.enable = true;
         messageLogger.enable = true;
-        # mutualGroupDMs.enable = true;
         noUnblockToJump.enable = true;
         permissionsViewer.enable = true;
         previewMessage.enable = true;
@@ -38,7 +34,6 @@
         voiceDownload.enable = true;
         voiceMessages.enable = true;
         volumeBooster.enable = true;
-        youtubeAdblock.enable = true;
       };
     };
   };

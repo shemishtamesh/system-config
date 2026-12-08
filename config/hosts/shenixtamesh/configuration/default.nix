@@ -1,7 +1,6 @@
 {
   pkgs,
   shared,
-  inputs,
   host,
   config,
   lib,
@@ -101,15 +100,7 @@
   programs = {
     nix-ld.enable = true;
     zsh.enable = true;
-    hyprland =
-      let
-        flake_hyprland = inputs.hyprland.packages.${host.system};
-      in
-      {
-        enable = true;
-        package = flake_hyprland.hyprland;
-        portalPackage = flake_hyprland.xdg-desktop-portal-hyprland;
-      };
+    hyprland.enable = true;
     steam = {
       enable = true;
       remotePlay.openFirewall = true; # Open ports in the firewall for Steam Remote Play
