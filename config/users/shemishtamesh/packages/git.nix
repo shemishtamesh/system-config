@@ -88,6 +88,8 @@
         ".pi"
         "*.generated-jupytext.*"
         ".worktrees"
+        ".databrickscfg"
+        ".databricks"
       ];
       hooks.pre-commit =
         pkgs.writeScript "pre-commit-script" # sh

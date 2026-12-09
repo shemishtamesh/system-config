@@ -289,6 +289,7 @@ let
     "/sys/devices/system/cpu"
     "/sys/kernel/mm/transparent_hugepage/enabled"
     "../../.git" # for worktrees at .worktrees/branch
+    "~/.databrickscfg"
   ]
   ++ pkgs.lib.optional pkgs.stdenv.hostPlatform.isLinux "/proc/sys/vm/overcommit_memory";
 
@@ -399,6 +400,7 @@ in
       pkgs.lib.genAttrs
         [
           "opencode"
+          "databricks"
           "gh"
           "curl"
           "wget"
