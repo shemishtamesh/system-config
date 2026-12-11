@@ -58,39 +58,33 @@ in
       };
       spaces = {
         Personal = {
-          id = "c6de089c-410d-4206-961d-ab11f988d40a";
           position = 1000;
           icon = "🏠";
           container = 1;
           pins.YouTube = {
-            id = "12ab54cf-ec28-43ea-9b61-a734e3b981de";
             url = "https://www.youtube.com/";
             container = 1;
             position = 100;
           };
         };
         Work = {
-          id = "cdd10fab-4fc5-494b-9041-325e5759195b";
           position = 2000;
           icon = "💼";
           container = 2;
           pins = {
             "Google Calendar" = {
-              id = "9a2b3e4f-1567-48d9-a012-45ba67cd89ef";
               url = "https://calendar.google.com/";
               container = 2;
               position = 100;
               isEssential = true;
             };
             Gmail = {
-              id = "c87d63e1-490f-4a52-bca7-981b302de654";
               url = "https://mail.google.com/";
               container = 2;
               position = 200;
               isEssential = true;
             };
             Jira = {
-              id = "a470fee1-7c21-4bd0-9126-2ee9e9c8c86f";
               url = "https://agamanalytics.atlassian.net/";
               container = 2;
               position = 300;
