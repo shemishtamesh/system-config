@@ -566,11 +566,11 @@
         "nixvim": "nixvim_2"
       },
       "locked": {
-        "lastModified": 1796978165,
-        "narHash": "sha256-LT/jaANrUsxo3pyCK2PgFjZvEz2sYaMkdUqmu0KqvSs=",
+        "lastModified": 1797063607,
+        "narHash": "sha256-dGS7lm7Q/2Dt0bRof1cpMlUoGS3vkU+dfzU9gXejlPg=",
         "owner": "shemishtamesh",
         "repo": "nixvim-flake",
-        "rev": "b27275b8d46a7942f3bc5ccbf1941c9a1185877d",
+        "rev": "d6f7f0bee97f34f6b7e0b189bee70ae7e7dab9f3",
         "type": "github"
       },
       "original": {
