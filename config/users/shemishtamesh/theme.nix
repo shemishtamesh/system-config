@@ -36,8 +36,11 @@ let
     );
 in
 {
-  # rofi is unused and its stylix module defines a deprecated home manager option
-  disabledModules = [ "${inputs.stylix}/modules/rofi/hm.nix" ];
+  # These unused Stylix modules define deprecated Home Manager options.
+  disabledModules = [
+    "${inputs.stylix}/modules/rofi/hm.nix"
+    "${inputs.stylix}/modules/river/hm.nix"
+  ];
   stylix = shared.theme.stylix_settings;
   home = {
     file = wallpaper_paths shared.theme.scheme;

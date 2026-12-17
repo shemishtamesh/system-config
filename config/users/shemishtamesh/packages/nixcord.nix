@@ -5,7 +5,12 @@
   ];
   programs.nixcord = {
     enable = true;
-    discord.vencord.enable = true;
+    discord.electron = {
+      enable = true;
+      clientMod = "vencord";
+    };
+    # Compatibility workaround: Stylix still reads this legacy option.
+    discord.equicord.enable = false;
     config = {
       frameless = true;
       disableMinSize = true;
