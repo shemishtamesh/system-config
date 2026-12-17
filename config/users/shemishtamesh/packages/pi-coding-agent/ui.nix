@@ -76,14 +76,14 @@
       scrollbarThumb = palette.base03;
       searchMatchBg = palette.base0A;
       searchMatchText = palette.base00;
-      userMessageBg = palette.base01;
-      userMessageText = palette.base05;
+      userMessageBg = palette.base02;
+      userMessageText = palette.base07;
       customMessageBg = palette.base01;
       customMessageText = palette.base05;
       customMessageLabel = palette.base0E;
       toolPendingBg = palette.base01;
       toolSuccessBg = palette.base01;
-      toolErrorBg = palette.base02;
+      toolErrorBg = palette.base01;
       toolTitle = palette.base0D;
       toolOutput = palette.base04;
       mdHeading = palette.base0D;
