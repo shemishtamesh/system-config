@@ -56,6 +56,7 @@
         diff = {
           tool = "nvimdiff";
           colorMoved = "default";
+          jupytext.textconv = "${pkgs.python3Packages.jupytext}/bin/jupytext --to py:percent --output -";
         };
         difftool.prompt = false;
         init.defaultBranch = "main";
@@ -80,6 +81,7 @@
         remote.pushDefault = "origin";
         push.autoSetupRemote = "true";
       };
+      attributes = [ "*.ipynb diff=jupytext" ];
       ignores = [
         ".venv"
         ".envrc"
