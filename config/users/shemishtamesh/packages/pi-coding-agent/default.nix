@@ -207,6 +207,7 @@ in
         "npm:@hk_net/remote-pi@0.9.0"
         "npm:privateer-speak@0.8.0"
         "npm:pi-keep-going@1.2.0"
+        "npm:pi-context-view@0.10.0"
         "git:github.com/Fatih0234/btw@931930656e8d101b20d3155550f77832237d35ee"
         ./required-child-security
         ./provider-filters
