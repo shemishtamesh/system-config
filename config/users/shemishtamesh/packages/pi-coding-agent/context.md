@@ -1,5 +1,9 @@
 ## General approach
 
+- Before making changes or dedicating a lot of work to something, understand the intended goal
+  and gather the relevant context. If ambiguity or missing information could materially affect
+  the approach, ask for clarification rather than guessing.
+
 - Prefer simple, maintainable solutions and the smallest sound change. Avoid unrelated
   refactoring, unsolicited rewrites, and new dependencies unless needed.
 
