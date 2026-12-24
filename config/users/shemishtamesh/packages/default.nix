@@ -27,6 +27,7 @@ let
     ./nix-index.nix
     ./zen-browser.nix
     ./pi-coding-agent
+    ./omp
     ./nh.nix
     ./bitwarden.nix
     ./mpv.nix
@@ -34,7 +35,6 @@ let
   ];
   shared_packages = with pkgs; [
     ncdu
-    omp
     libqalculate
     ripgrep
     fd
