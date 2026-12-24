@@ -34,6 +34,7 @@ let
   ];
   shared_packages = with pkgs; [
     ncdu
+    omp
     libqalculate
     ripgrep
     fd
