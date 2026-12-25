@@ -21,65 +21,6 @@ let
     ];
     kilo = [ "kilo-auto/free" ];
   };
-  baseSettings = json.generate "omp-provider-defaults.json" {
-    modelRoles.default = "ollama/ornith";
-    defaultThinkingLevel = "low";
-    setupVersion = 3;
-    disabledProviders = [
-      "opencode"
-      "opencode-go"
-    ];
-    theme = {
-      dark = "stylix";
-      light = "stylix";
-    };
-    symbolPreset = "nerd";
-    composer = {
-      shape = "borderless";
-      tokenRate = true;
-      providerIcon = true;
-    };
-    statusLine.preset = "default";
-    tui = {
-      codeFrame = true;
-      codexResetFireworks = true;
-      tight = true;
-      vimMode = true;
-      vimModeDisplay = "icon";
-    };
-    display = {
-      subagentLivePreview = true;
-      toolActivity = "concise";
-      usage.enabled = false;
-    };
-    doubleEscapeAction = "rewind";
-    input = {
-      bareExitOnEmptySession = true;
-      confirmClear = "double";
-      confirmInterrupt = true;
-    };
-    treeFilterMode = "branches";
-    emojiAutocomplete = false;
-    toolInterceptor.enabled = false;
-    error.notify = "on";
-    stt.enabled = false;
-    magicKeywords.enabled = true;
-    autoResume = true;
-    startup = {
-      quiet = true;
-      checkUpdate = false;
-    };
-    compaction = {
-      experimentalContextManagement = true;
-      handoffSaveToDisk = false;
-    };
-    memory.backend = "mnemopi";
-    edit.mode = "sloppy";
-    bash = {
-      allowCompoundCommands = true;
-      direnv = "off";
-    };
-  };
 in
 {
   # Paths, not secret contents, enter the store. OMP's explicit /login
@@ -95,8 +36,6 @@ in
       unset omp_sops_key
     '') keySecrets
   );
-
-  settings = baseSettings;
 
   models = json.generate "omp-provider-models.json" {
     providers = {

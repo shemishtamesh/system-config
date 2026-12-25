@@ -56,7 +56,7 @@ let
     nix-output-monitor
     nvd
     nixpkgs-track
-    devenv
+    stable-pkgs.devenv
     slack
     inputs.nixpkgs-multiverse.packages.${host.system}.mvs
   ];

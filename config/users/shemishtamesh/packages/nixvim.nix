@@ -73,7 +73,7 @@ in
       MANROFFOPT = "-c";
       MANWIDTH = "999";
       MANPAGER = "nvim +Man!";
-      EDITOR = "nvim";
+      EDITOR = "${nvim_with_env_vars}/bin/nvim";
     };
   };
   sops.secrets."openrouter/general_api_key" = { };

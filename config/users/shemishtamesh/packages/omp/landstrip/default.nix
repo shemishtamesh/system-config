@@ -20,7 +20,10 @@ then
     sourceRoot = "landstrip-${version}/packages/landstrip";
     cargoLock.lockFile = ./Cargo.lock;
     patches =
-      pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ ./sigwinch.patch ]
+      pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+        ./sigwinch.patch
+        ./host-pid.patch
+      ]
       ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ ./macos-voice.patch ];
     cargoBuildFlags = [
       "--bin"

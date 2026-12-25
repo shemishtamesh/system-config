@@ -1,11 +1,11 @@
 {
   config,
   pkgs,
-  providerShellSetup ? "",
-  configShellSetup ? "",
+  agentDirectory,
+  temporaryDirectory,
+  ccmuxMarkersDir,
 }:
 let
-  landstrip = import ./landstrip { inherit pkgs; };
   jsonFormat = pkgs.formats.json { };
 
   # Deliberately duplicated from Pi so the two configurations can evolve separately.
@@ -64,13 +64,11 @@ let
     "/dev/zero"
   ];
 
-  temporaryPaths =
-    if pkgs.stdenv.hostPlatform.isDarwin then [ "~/.cache/omp-tmp" ] else [ "/tmp/omp-agent" ];
-
   # OMP stores settings, credentials, and sessions in SQLite databases here.
   # Keep secret-file globs intact: no blanket auth-file exception is needed.
   ompPaths = [
-    "~/.omp"
+    (builtins.dirOf agentDirectory)
+    ccmuxMarkersDir
   ]
   ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     "${config.xdg.dataHome}/omp"
@@ -81,8 +79,8 @@ let
   sharedReadWritePaths = [
     "."
     "/tmp/nvim.${config.home.username}"
-  ]
-  ++ temporaryPaths;
+    temporaryDirectory
+  ];
 
   readOnlyPaths = [
     "/nix/store"
@@ -141,15 +139,14 @@ let
       allowWrite = sharedReadWritePaths ++ devicePaths ++ ompPaths;
     };
   };
-
-  expandHome = path: pkgs.lib.replaceStrings [ "~" ] [ config.home.homeDirectory ] path;
-  # Same-user PulseAudio access works without reading its authentication cookie.
-  landstripNoisePattern = ''^\{"kind":"filesystem","code":"FILESYSTEM_DENIED".*"path":"(/proc/[0-9]+/cgroup|/sys/kernel/mm/transparent_hugepage/hpage_pmd_size)"|^Failed to load cookie file from cookie: Permission denied$'';
 in
 {
-  ompWrapper = pkgs.writeShellScriptBin "omp" ''
-    export PATH="${pkgs.lib.makeBinPath [ pkgs.python3 ]}:$PATH"
+  inherit landstripPolicy;
 
+  # Same-user PulseAudio access works without reading its authentication cookie.
+  stderrFilter = ''^\{"kind":"filesystem","code":"FILESYSTEM_DENIED".*"path":"(/proc/[0-9]+/cgroup|/sys/kernel/mm/transparent_hugepage/hpage_pmd_size)"|^Failed to load cookie file from cookie: Permission denied$'';
+
+  scrubEnvironment = ''
     for name in $(${pkgs.coreutils}/bin/env | ${pkgs.coreutils}/bin/cut -d= -f1); do
       normalizedName="''${name,,}"
       case "$normalizedName" in
@@ -162,33 +159,5 @@ in
           ;;
       esac
     done
-
-    # Reintroduce only configured provider keys after the credential scrub.
-    # OMP and its child tools inherit these standard provider variables.
-    ${providerShellSetup}
-
-    ${configShellSetup}
-
-    ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
-      export PULSE_SERVER="unix:''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}/pulse/native"
-    ''}
-
-    export TMPDIR=${pkgs.lib.escapeShellArg (expandHome (builtins.head temporaryPaths))}
-    export TMP="$TMPDIR"
-    export TEMP="$TMPDIR"
-    ${pkgs.coreutils}/bin/mkdir -p "$TMPDIR" || exit 1
-
-    ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
-      omp_nix_conf_dir="$(${pkgs.coreutils}/bin/realpath -e /etc/static/nix)" || exit 1
-      export NIX_CONF_DIR="$omp_nix_conf_dir"
-    ''}
-    export NIX_SSL_CERT_FILE="${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
-    export SSL_CERT_FILE="$NIX_SSL_CERT_FILE"
-
-    exec ${landstrip}/bin/landstrip run --shield ${
-      if pkgs.stdenv.hostPlatform.isDarwin then "seatbelt" else "container"
-    } -p ${landstripPolicy} -- \
-      ${pkgs.omp}/bin/omp "$@" \
-      2> >(${pkgs.gnugrep}/bin/grep --text --line-buffered -Ev ${pkgs.lib.escapeShellArg landstripNoisePattern})
   '';
 }
