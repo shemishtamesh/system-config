@@ -1,0 +1,84 @@
+Forward terminal resize signals through the Linux supervisor and PID 1.
+
+SIGWINCH is not cancellation: do not stop setup or start the job kill timer.
+Keep session isolation intact and let the payload handle the resize normally.
+
+--- a/src/host/linux/signals.rs
++++ b/src/host/linux/signals.rs
+@@ -11,3 +11,3 @@
+
+-const FORWARDED_SIGNALS: [Signal; 4] = [
++const FORWARDED_SIGNALS: [Signal; 5] = [
+     Signal::SIGTERM,
+@@ -16,2 +16,3 @@
+     Signal::SIGQUIT,
++    Signal::SIGWINCH,
+ ];
+@@ -70,2 +71,13 @@
+     pub(super) fn next_termination(&mut self) -> Result<Option<Signal>> {
++        // A resize during setup is not cancellation. The payload reads the
++        // current terminal dimensions when it starts.
++        while let Some(sig) = self.next_signal()? {
++            if sig != Signal::SIGWINCH {
++                return Ok(Some(sig));
++            }
++        }
++        Ok(None)
++    }
++
++    fn next_signal(&mut self) -> Result<Option<Signal>> {
+         while let Some(info) = self.sfd.read_signal().map_err(Error::supervise)? {
+@@ -74,3 +86,6 @@
+             {
+-                Control::signal();
++                // Resize must not mark the job as stopped or start its kill timer.
++                if sig != Signal::SIGWINCH {
++                    Control::signal();
++                }
+                 return Ok(Some(sig));
+@@ -83,3 +98,3 @@
+         let mut forwarded = false;
+-        while let Some(sig) = self.next_termination()? {
++        while let Some(sig) = self.next_signal()? {
+             Self::send(child, sig)?;
+@@ -103,2 +118,24 @@
+
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn resize_is_available_for_forwarding() {
++        let mut pending = PendingSignals::block().unwrap();
++        signal::raise(Signal::SIGWINCH).unwrap();
++        assert_eq!(pending.next_signal().unwrap(), Some(Signal::SIGWINCH));
++        assert_eq!(pending.next_signal().unwrap(), None);
++    }
++
++    #[test]
++    fn resize_does_not_cancel_setup() {
++        let mut pending = PendingSignals::block().unwrap();
++        signal::raise(Signal::SIGWINCH).unwrap();
++        assert_eq!(pending.next_termination().unwrap(), None);
++        signal::raise(Signal::SIGTERM).unwrap();
++        assert_eq!(pending.next_termination().unwrap(), Some(Signal::SIGTERM));
++    }
++}
++
+ impl Drop for PendingSignals {
+@@ -111,3 +148,3 @@
+
+-/// Forwards termination signals to the payload. The signalfd also receives
++/// Forwards termination and terminal resize signals. The signalfd also receives
+ /// `SIGCHLD`, which only wakes the caller for child and tracee stops.
+--- a/src/host/linux/namespace.rs
++++ b/src/host/linux/namespace.rs
+@@ -304,3 +304,3 @@
+
+-const INIT_SIGNALS: [Signal; 5] = [
++const INIT_SIGNALS: [Signal; 6] = [
+     Signal::SIGTERM,
+@@ -309,2 +309,3 @@
+     Signal::SIGQUIT,
++    Signal::SIGWINCH,
+     Signal::SIGCHLD,

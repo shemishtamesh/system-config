@@ -1,4 +1,9 @@
-{ config, pkgs }:
+{
+  config,
+  pkgs,
+  providerShellSetup ? "",
+  configShellSetup ? "",
+}:
 let
   landstrip = import ./landstrip { inherit pkgs; };
   jsonFormat = pkgs.formats.json { };
@@ -97,17 +102,38 @@ let
     "../../.git" # for worktrees at .worktrees/branch
     "~/.databrickscfg"
   ]
-  ++ pkgs.lib.optional pkgs.stdenv.hostPlatform.isLinux "/proc/sys/vm/overcommit_memory";
+  ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    "/proc/sys/vm/overcommit_memory"
+    "/run/user/[0-9]*/pulse/native"
+    # Landstrip checks both resolved and lexical paths for Bun's maps read.
+    # Keep "self" as a runtime glob instead of resolving it at policy load.
+    "/proc/[0-9]*/maps"
+    "/proc/sel[f]/maps"
+  ];
 
   landstripPolicy = jsonFormat.generate "omp-landstrip-policy.json" {
+    macos.allowMachLookup = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+      "com.apple.audio.AudioComponentRegistrar"
+      "com.apple.audio.audiohald"
+      "com.apple.audio.coreaudiod"
+      "com.apple.tccd"
+      "com.apple.tccd.system"
+    ];
     network = {
       allowNetwork = true;
       allowLocalBinding = false;
-      allowUnixSockets = [ "/nix/var/nix/daemon-socket/socket" ];
+      allowUnixSockets = [
+        "/nix/var/nix/daemon-socket/socket"
+        "${config.home.homeDirectory}/.omp/run/daemon/daemon.sock"
+      ]
+      ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+        "/run/user/[0-9]*/pulse/native"
+      ];
     };
     filesystem = {
-      denyRead = secretFiles ++ absoluteReadDenyDirectories;
-      denyWrite = secretFiles ++ [
+      denyRead = absoluteReadDenyDirectories;
+      denyReadAlways = secretFiles;
+      denyWriteAlways = secretFiles ++ [
         "~/.pi"
         "./.pi"
       ];
@@ -117,10 +143,13 @@ let
   };
 
   expandHome = path: pkgs.lib.replaceStrings [ "~" ] [ config.home.homeDirectory ] path;
-  landstripNoisePattern = ''^\{"kind":"filesystem","code":"FILESYSTEM_DENIED".*"path":"(/proc/[0-9]+/(maps|cgroup)|/sys/kernel/mm/transparent_hugepage/hpage_pmd_size)"'';
+  # Same-user PulseAudio access works without reading its authentication cookie.
+  landstripNoisePattern = ''^\{"kind":"filesystem","code":"FILESYSTEM_DENIED".*"path":"(/proc/[0-9]+/cgroup|/sys/kernel/mm/transparent_hugepage/hpage_pmd_size)"|^Failed to load cookie file from cookie: Permission denied$'';
 in
 {
   ompWrapper = pkgs.writeShellScriptBin "omp" ''
+    export PATH="${pkgs.lib.makeBinPath [ pkgs.python3 ]}:$PATH"
+
     for name in $(${pkgs.coreutils}/bin/env | ${pkgs.coreutils}/bin/cut -d= -f1); do
       normalizedName="''${name,,}"
       case "$normalizedName" in
@@ -134,6 +163,16 @@ in
       esac
     done
 
+    # Reintroduce only configured provider keys after the credential scrub.
+    # OMP and its child tools inherit these standard provider variables.
+    ${providerShellSetup}
+
+    ${configShellSetup}
+
+    ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+      export PULSE_SERVER="unix:''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}/pulse/native"
+    ''}
+
     export TMPDIR=${pkgs.lib.escapeShellArg (expandHome (builtins.head temporaryPaths))}
     export TMP="$TMPDIR"
     export TEMP="$TMPDIR"
@@ -146,8 +185,10 @@ in
     export NIX_SSL_CERT_FILE="${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
     export SSL_CERT_FILE="$NIX_SSL_CERT_FILE"
 
-    exec ${landstrip}/bin/landstrip run -p ${landstripPolicy} -- \
+    exec ${landstrip}/bin/landstrip run --shield ${
+      if pkgs.stdenv.hostPlatform.isDarwin then "seatbelt" else "container"
+    } -p ${landstripPolicy} -- \
       ${pkgs.omp}/bin/omp "$@" \
-      2> >(${pkgs.gnugrep}/bin/grep --line-buffered -Ev ${pkgs.lib.escapeShellArg landstripNoisePattern})
+      2> >(${pkgs.gnugrep}/bin/grep --text --line-buffered -Ev ${pkgs.lib.escapeShellArg landstripNoisePattern})
   '';
 }

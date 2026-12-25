@@ -1,0 +1,10 @@
+--- a/src/host/apple/mod.rs
++++ b/src/host/apple/mod.rs
+@@ -239,4 +239,7 @@
+         builder.sb.push_str(PROCESS_RULES);
++        // OMP live voice: allow capture at the Seatbelt layer. macOS TCC
++        // microphone consent is still required and is not bypassed here.
++        builder.sb.push_str("(allow device-microphone)\n");
+         builder.mach_rules(&policy.macos.seatbelt)?;
+         builder.write_rules(policy)?;
+         builder.read_rules(policy)?;

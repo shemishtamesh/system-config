@@ -340,11 +340,12 @@ let
 
   externalAllowRules = pathRules "external_directory" "allow" (externalPaths allExternalAllowPaths);
 
-  filesystemDenyReadPaths = secretFiles ++ absoluteReadDenyDirectories;
+  filesystemDenyReadPaths = absoluteReadDenyDirectories;
 
   filesystemPolicy = {
     denyRead = filesystemDenyReadPaths;
-    denyWrite = secretFiles ++ writeDenyPaths;
+    denyReadAlways = secretFiles;
+    denyWriteAlways = secretFiles ++ writeDenyPaths;
     allowRead = readAllowPaths ++ devicePaths;
     allowWrite = writeAllowPaths ++ devicePaths;
   };
@@ -374,9 +375,11 @@ in
           ;;
       esac
     done
-    exec ${landstrip}/bin/landstrip run -p ${landstripPolicy} -- \
+    exec ${landstrip}/bin/landstrip run --shield ${
+      if pkgs.stdenv.hostPlatform.isDarwin then "seatbelt" else "container"
+    } -p ${landstripPolicy} -- \
       ${pkgs.bash}/bin/bash --noprofile --norc "$@" \
-      2> >(${pkgs.gnugrep}/bin/grep --line-buffered -Ev ${pkgs.lib.escapeShellArg landstripNoisePattern})
+      2> >(${pkgs.gnugrep}/bin/grep --text --line-buffered -Ev ${pkgs.lib.escapeShellArg landstripNoisePattern})
   '';
 
   inherit landstripPolicy;
