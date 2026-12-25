@@ -30,6 +30,12 @@
     "enter"
     "ctrl+y"
   ];
+  # Command completion uses input.submit rather than select.confirm.
+  "tui.input.submit" = [
+    "enter"
+    "ctrl+y"
+  ];
+  "tui.editor.yank" = [ ];
   "tui.select.up" = [
     "up"
     "ctrl+k"
@@ -62,6 +68,11 @@
   "tui.editor.deleteToLineEnd" = [ ];
   # Keep Ctrl+L for cursorRight; live voice remains available through /live.
   "app.live.toggle" = [ ];
+
+  # App shortcuts run before completion menus; reserve Ctrl+P for selection.
+  "app.model.cycleForward" = "ctrl+alt+p";
+  "app.model.cycleBackward" = "ctrl+alt+shift+p";
+  "app.session.togglePath" = "ctrl+alt+p";
 
   "app.editor.external" = "ctrl+g";
 }

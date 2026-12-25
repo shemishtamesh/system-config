@@ -1,8 +1,0 @@
-{
-  "name": "pi-muxr-runtime",
-  "version": "1.0.0",
-  "private": true,
-  "dependencies": {
-    "@yuriteixeira/pi-muxr": "0.4.4"
-  }
-}

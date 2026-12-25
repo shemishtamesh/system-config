@@ -8,7 +8,6 @@
 let
   jsonFormat = pkgs.formats.json { };
 
-  # Deliberately duplicated from Pi so the two configurations can evolve separately.
   secretFiles = [
     "**/.env"
     "**/.env.*"
@@ -76,6 +75,29 @@ let
     "${config.xdg.cacheHome}/omp"
   ];
 
+  # Protect global/project configuration, not OMP's writable session and cache databases.
+  ompConfigNames = [
+    "config.yml"
+    "config.yaml"
+    "models.yml"
+    "models.yaml"
+    "keybindings.yml"
+    "keybindings.yaml"
+    "keybindings.json"
+    "AGENTS.md"
+    "SYSTEM.md"
+    "APPEND_SYSTEM.md"
+    "extensions"
+    "themes"
+    "agents"
+    "skills"
+    "prompts"
+  ];
+  ompConfigPaths = pkgs.lib.concatMap (directory: map (name: "${directory}/${name}") ompConfigNames) [
+    agentDirectory
+    "./.omp"
+  ];
+
   sharedReadWritePaths = [
     "."
     "/tmp/nvim.${config.home.username}"
@@ -107,6 +129,12 @@ let
     # Keep "self" as a runtime glob instead of resolving it at policy load.
     "/proc/[0-9]*/maps"
     "/proc/sel[f]/maps"
+    # SQLite's OFD lock shim inspects descriptors before opening databases.
+    # Reopened descriptors still resolve to targets checked by the file policy.
+    "/proc/[0-9]*/fd"
+    "/proc/sel[f]/fd"
+    "/proc/[0-9]*/fdinfo"
+    "/proc/sel[f]/fdinfo"
   ];
 
   landstripPolicy = jsonFormat.generate "omp-landstrip-policy.json" {
@@ -131,10 +159,7 @@ let
     filesystem = {
       denyRead = absoluteReadDenyDirectories;
       denyReadAlways = secretFiles;
-      denyWriteAlways = secretFiles ++ [
-        "~/.pi"
-        "./.pi"
-      ];
+      denyWriteAlways = secretFiles ++ ompConfigPaths;
       allowRead = sharedReadWritePaths ++ readOnlyPaths ++ devicePaths ++ ompPaths;
       allowWrite = sharedReadWritePaths ++ devicePaths ++ ompPaths;
     };

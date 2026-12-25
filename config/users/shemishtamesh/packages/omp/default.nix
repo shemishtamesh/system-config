@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   agentDirectory = "${config.home.homeDirectory}/.omp/agent";
   agentHomePath = pkgs.lib.removePrefix "${config.home.homeDirectory}/" agentDirectory;
@@ -7,6 +12,9 @@ let
   ccmux = import ./ccmux { inherit pkgs; };
   ccmuxMarkersDir = "${config.home.homeDirectory}/.config/ccmux/session-pids";
   ccmuxExtension = ccmux.mkOmpExtension { markersDir = ccmuxMarkersDir; };
+  ccmuxTheme = (pkgs.formats.json { }).generate "ccmux-stylix-theme.json" (
+    import ./ccmux/theme.nix { palette = config.lib.stylix.colors.withHashtag; }
+  );
   providers = import ./providers.nix { inherit config pkgs; };
   theme = import ./theme.nix { palette = config.lib.stylix.colors.withHashtag; };
   settings = (pkgs.formats.json { }).generate "omp-settings.json" {
@@ -80,7 +88,7 @@ let
     inherit pkgs;
     editorCommand = config.home.sessionVariables.EDITOR;
   };
-  # Like Pi's writable speak.json: refresh from Nix before each launch.
+  # Refresh Nix-managed configuration before each launch.
   # install replaces old symlinks without writing through to the store.
   configShellSetup = ''
     export EDITOR=${editor}
@@ -90,6 +98,8 @@ let
       ${pkgs.lib.escapeShellArg "${agentDirectory}/models.yml"} || exit 1
     ${pkgs.coreutils}/bin/install -Dm600 ${ccmuxExtension} \
       ${pkgs.lib.escapeShellArg "${agentDirectory}/extensions/ccmux.js"} || exit 1
+    ${pkgs.coreutils}/bin/install -Dm600 ${./speech.ts} \
+      ${pkgs.lib.escapeShellArg "${agentDirectory}/extensions/speech.ts"} || exit 1
   '';
   permissions = import ./permissions.nix {
     inherit
@@ -100,8 +110,12 @@ let
       ;
     inherit (runtime) temporaryDirectory;
   };
-  ompWrapper = pkgs.writeShellScriptBin "omp" ''
-    export PATH="${pkgs.lib.makeBinPath [ pkgs.python3 ]}:$PATH"
+  launcherShellSetup = ''
+    export PATH="${
+      pkgs.lib.makeBinPath (
+        [ pkgs.python3 ] ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.xdg-dbus-proxy ]
+      )
+    }:$PATH"
 
     ${permissions.scrubEnvironment}
 
@@ -114,12 +128,20 @@ let
 
     unset LANDSTRIP_HOST_PID LANDSTRIP_EXPORT_HOST_PID
     ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
-      export LANDSTRIP_EXPORT_HOST_PID=1
       export PULSE_SERVER="unix:''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}/pulse/native"
     ''}
 
     ${runtime.shellSetup}
-
+  '';
+  ompUnwrapped = pkgs.writeShellScriptBin "omp-unwrapped" ''
+    ${launcherShellSetup}
+    exec ${pkgs.omp}/bin/omp "$@"
+  '';
+  ompWrapper = pkgs.writeShellScriptBin "omp" ''
+    ${launcherShellSetup}
+    ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+      export LANDSTRIP_EXPORT_HOST_PID=1
+    ''}
     exec ${landstrip}/bin/landstrip run --shield ${
       if pkgs.stdenv.hostPlatform.isDarwin then "seatbelt" else "container"
     } -p ${permissions.landstripPolicy} -- \
@@ -130,9 +152,28 @@ in
 {
   sops.secrets = providers.secretDeclarations;
 
-  # Keep Pi's prefix+a dashboard and existing prefix+Ctrl+p binding intact.
+  # Keep ccmux's runtime preferences writable; only Stylix owns the theme.
+  home.activation.ccmuxTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run ${pkgs.writeShellScript "ccmux-stylix-theme" ''
+      set -euo pipefail
+      preferences=${lib.escapeShellArg "${config.home.homeDirectory}/.config/ccmux/ccmux.json"}
+      ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$preferences")"
+      temporary="$(${pkgs.coreutils}/bin/mktemp "$preferences.XXXXXX")"
+      trap '${pkgs.coreutils}/bin/rm -f "$temporary"' EXIT
+      {
+        if [ -f "$preferences" ]; then
+          ${pkgs.coreutils}/bin/cat "$preferences"
+        else
+          printf '{}\n'
+        fi
+      } | ${pkgs.jq}/bin/jq --slurpfile theme ${ccmuxTheme} '.theme = $theme[0]' > "$temporary"
+      ${pkgs.coreutils}/bin/mv "$temporary" "$preferences"
+    ''}
+  '';
+
+  # Use prefix+a for ccmux; keep the existing prefix+Ctrl+p binding intact.
   programs.tmux.extraConfig = ''
-    bind-key A run-shell -C 'display-popup -E -w 90% -h 90% -d "#{pane_current_path}" "${pkgs.lib.getExe ccmux} --client-tty #{client_tty}"'
+    bind-key a run-shell -C 'display-popup -E -w 90% -h 90% -d "#{pane_current_path}" "${pkgs.lib.getExe ccmux} --client-tty #{client_tty}"'
   '';
 
   home.file."${agentHomePath}/themes/stylix.json".source =
@@ -148,5 +189,6 @@ in
   home.packages = [
     ccmux
     ompWrapper
+    ompUnwrapped
   ];
 }

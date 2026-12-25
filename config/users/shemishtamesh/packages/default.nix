@@ -26,7 +26,6 @@ let
     ./nixvim.nix
     ./nix-index.nix
     ./zen-browser.nix
-    ./pi-coding-agent
     ./omp
     ./nh.nix
     ./bitwarden.nix

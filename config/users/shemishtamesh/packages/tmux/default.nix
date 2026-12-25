@@ -39,7 +39,6 @@ let
 
     rm ${sesh_fzf_recycle_flag} || true
   '';
-  pi-muxr = pkgs.callPackage ./pi-muxr { };
   cliamp = "${pkgs.cliamp}/bin/cliamp";
   palette = config.lib.stylix.colors.withHashtag;
 
@@ -72,8 +71,6 @@ let
   '';
 in
 {
-  home.packages = [ pi-muxr ];
-
   stylix.targets.tmux.enable = true;
   programs.tmux = {
     enable = true;
@@ -155,9 +152,6 @@ in
         set -g popup-border-style 'fg=${base03},bg=${base00}'
         set -g popup-border-lines rounded
 
-        # pi dashboard
-        bind-key a display-popup -E -w 90% -h 90% '${lib.getExe pi-muxr} --quit-on-select'
-
         # reload config file
         bind r source-file ~/.config/tmux/tmux.conf \; display ".tmux.conf reloaded"
 
@@ -221,7 +215,7 @@ in
         bind-key "C-w" last-window
         bind-key "C-e" last-pane
 
-        # for pi-coding-agent
+        # Preserve modified keys for OMP and other CSI-u-aware applications.
         set -g extended-keys on
         set -g extended-keys-format csi-u
 
