@@ -135,6 +135,12 @@ in
       };
 
       keybinds = {
+        validate = [
+          "Return"
+          "KP_Enter"
+          "space"
+          "Ctrl+y"
+        ];
         delete = [
           "Delete"
           "Ctrl+BackSpace"
