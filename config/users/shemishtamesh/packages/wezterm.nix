@@ -1,4 +1,9 @@
-{ shared, host, ... }:
+{
+  shared,
+  host,
+  stable-pkgs,
+  ...
+}:
 let
   window_decorations =
     if host.system == "aarch64-darwin" then "RESIZE | MACOS_FORCE_SQUARE_CORNERS" else "NONE";
@@ -6,6 +11,7 @@ in
 {
   programs.wezterm = {
     enable = true;
+    package = stable-pkgs.wezterm;
     extraConfig = # lua
       ''
         local wezterm = require("wezterm")

@@ -567,14 +567,15 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "nixvim": "nixvim_2"
+        "nixvim": "nixvim_2",
+        "pkgs-stable": "pkgs-stable"
       },
       "locked": {
-        "lastModified": 1798219444,
-        "narHash": "sha256-JXAqx+TutCXvKyMJPm1yYwkTxZq3NeqrVQd0SSd7wyw=",
+        "lastModified": 1798273466,
+        "narHash": "sha256-mPm/pC4e1hIevNVYq9JjwanmNp1Y38BiZS7+WhvVpIA=",
         "owner": "shemishtamesh",
         "repo": "nixvim-flake",
-        "rev": "5d6702cd2615fed64f8a89b512804ee12b39995a",
+        "rev": "04accc41a32f4f5c41a343ec876efe9136363d3e",
         "type": "github"
       },
       "original": {
@@ -666,6 +667,22 @@
       "original": {
         "owner": "nix-community",
         "repo": "NUR",
+        "type": "github"
+      }
+    },
+    "pkgs-stable": {
+      "locked": {
+        "lastModified": 1797992934,
+        "narHash": "sha256-87L3IbZXHiTMm++tTFFuX8MmiGxnsxYRj16TOZ4z6iw=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "a70507a5bf7d2cf17e49402ec3da4471a4d2867d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-26.11",
+        "repo": "nixpkgs",
         "type": "github"
       }
     },
