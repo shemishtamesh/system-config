@@ -1,5 +1,7 @@
 ## Workflow preferences
 
+- Make sure that the user understands any meaningful tradeoffs before making impactful decisions, unless the user specifically asks you to decide by yourself.
+
 - Proactive delegation is authorized when it materially improves speed or keeps the main
   session focused; handle small, straightforward tasks directly.
 

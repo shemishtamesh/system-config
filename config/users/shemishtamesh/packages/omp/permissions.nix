@@ -122,6 +122,17 @@ let
     "../../.git" # for worktrees at .worktrees/branch
     "~/.databrickscfg"
   ]
+  ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+    # Native addons load Apple frameworks lazily. Keep this read-only and
+    # scoped to framework directories rather than allowing all of /System.
+    "/System/Library/Frameworks"
+    "/System/Library/PrivateFrameworks"
+    "/System/Library/SubFrameworks"
+    # CoreAudio loads its output component lazily when starting playback.
+    "/System/Library/Components/CoreAudio.component"
+    # Allow discovery/loading of the system spell-check service bundle only.
+    "/System/Library/Services/AppleSpell.service"
+  ]
   ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     "/proc/sys/vm/overcommit_memory"
     "/run/user/[0-9]*/pulse/native"
@@ -138,12 +149,17 @@ let
   ];
 
   landstripPolicy = jsonFormat.generate "omp-landstrip-policy.json" {
+    # The Landstrip patch allows only inherited-terminal TUI ioctls.
+    # New PTYs stay blocked; the sandboxed launcher sets PI_NO_PTY=1.
+    macos.allowPty = false;
     macos.allowMachLookup = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
       "com.apple.audio.AudioComponentRegistrar"
       "com.apple.audio.audiohald"
       "com.apple.audio.coreaudiod"
       "com.apple.tccd"
       "com.apple.tccd.system"
+      # NSSpellChecker's multilingual AppleSpell XPC service.
+      "mul-xpc (Apple)_OpenStep"
     ];
     network = {
       allowNetwork = true;
@@ -151,6 +167,10 @@ let
       allowUnixSockets = [
         "/nix/var/nix/daemon-socket/socket"
         "${config.home.homeDirectory}/.omp/run/daemon/daemon.sock"
+      ]
+      ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+        # macOS getaddrinfo uses the system DNS resolver's Unix socket.
+        "/private/var/run/mDNSResponder"
       ]
       ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
         "/run/user/[0-9]*/pulse/native"
@@ -161,7 +181,16 @@ let
       denyReadAlways = secretFiles;
       denyWriteAlways = secretFiles ++ ompConfigPaths;
       allowRead = sharedReadWritePaths ++ readOnlyPaths ++ devicePaths ++ ompPaths;
-      allowWrite = sharedReadWritePaths ++ devicePaths ++ ompPaths;
+      allowWrite =
+        sharedReadWritePaths
+        ++ devicePaths
+        ++ ompPaths
+        ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+          # OMP duplicates its output descriptors for native-log capture.
+          # Do not grant other /dev/fd entries or terminal-device opens.
+          "/dev/fd/1"
+          "/dev/fd/2"
+        ];
     };
   };
 in

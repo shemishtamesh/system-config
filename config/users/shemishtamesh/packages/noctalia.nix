@@ -142,18 +142,22 @@ in
         down = [
           "Down"
           "Ctrl+j"
+          "Ctrl+n"
         ];
         left = [
           "Left"
           "Ctrl+h"
+          "Ctrl+b"
         ];
         right = [
           "Right"
           "Ctrl+l"
+          "Ctrl+f"
         ];
         up = [
           "Up"
           "Ctrl+k"
+          "Ctrl+p"
         ];
       };
 

@@ -1,0 +1,76 @@
+--- a/src/host/apple/mod.rs
++++ b/src/host/apple/mod.rs
+@@ -242,8 +242,52 @@
+         builder.read_rules(policy)?;
++        // Never allow TIOCSTI input injection into an inherited host terminal.
++        // An explicit deny also applies if another policy grants PTY access.
++        writeln!(
++            builder.sb,
++            "(deny file-ioctl (ioctl-command {}))",
++            libc::TIOCSTI
++        )?;
++        builder.terminal_rules()?;
+         builder.network_rules(&policy.network_access)?;
+         Ok(builder.sb)
+     }
+
++    fn terminal_rules(&mut self) -> fmt::Result {
++        // Permit raw mode and terminal queries on inherited terminals only.
++        // Do not grant pseudo-tty allocation or device opens.
++        let mut terminals = BTreeSet::new();
++        for fd in [libc::STDIN_FILENO, libc::STDOUT_FILENO, libc::STDERR_FILENO] {
++            let mut name = [0; libc::PATH_MAX as usize];
++            // SAFETY: name is writable for the supplied length; on success
++            // ttyname_r writes a NUL-terminated terminal pathname.
++            if unsafe { libc::ttyname_r(fd, name.as_mut_ptr(), name.len()) } != 0 {
++                continue;
++            }
++            // SAFETY: ttyname_r succeeded and NUL-terminated name above.
++            let terminal = unsafe { CStr::from_ptr(name.as_ptr()) }.to_string_lossy();
++            terminals.insert(terminal.into_owned());
++        }
++        for terminal in &terminals {
++            writeln!(
++                self.sb,
++                "(allow file-ioctl (require-all (literal \"{}\") (require-any",
++                escape_sbpl_literal(Cow::Borrowed(terminal))
++            )?;
++            for command in [
++                libc::TIOCGETA,
++                libc::TIOCSETA,
++                libc::TIOCSETAW,
++                libc::TIOCSETAF,
++                libc::TIOCGWINSZ,
++                libc::FIONREAD,
++            ] {
++                writeln!(self.sb, "  (ioctl-command {command})")?;
++            }
++            self.sb.push_str(")))\n");
++        }
++        Ok(())
++    }
++
+     fn mach_service(&mut self, service: &str) -> fmt::Result {
+         let (kind, name) = match service.strip_suffix('*') {
+             Some(prefix) => ("global-name-prefix", prefix),
+--- a/src/host/apple/native.rs
++++ b/src/host/apple/native.rs
+@@ -23,7 +23,8 @@
+-const SIGNALS: [Signal; 5] = [
++const SIGNALS: [Signal; 6] = [
+     Signal::SIGCHLD,
+     Signal::SIGINT,
+     Signal::SIGTERM,
+     Signal::SIGHUP,
+     Signal::SIGQUIT,
++    Signal::SIGWINCH,
+ ];
+@@ -247,4 +248,7 @@
+                 if signal != Signal::SIGCHLD {
+-                    Control::signal();
++                    // A resize is not cancellation and must not arm the kill timer.
++                    if signal != Signal::SIGWINCH {
++                        Control::signal();
++                    }
+                     self.send(signal)?;
+                 }

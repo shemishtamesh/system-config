@@ -119,6 +119,10 @@ let
 
     ${permissions.scrubEnvironment}
 
+    # Bun must not auto-load project secrets after the credential scrub.
+    # In the sandbox, a denied .env read also aborts Bun before OMP starts.
+    export BUN_OPTIONS="''${BUN_OPTIONS:+$BUN_OPTIONS }--no-env-file"
+
     # Reintroduce only configured provider keys after the credential scrub.
     # OMP and its child tools inherit these standard provider variables.
     ${providers.shellSetup}
@@ -139,14 +143,19 @@ let
   '';
   ompWrapper = pkgs.writeShellScriptBin "omp" ''
     ${launcherShellSetup}
+    # Prefer piped commands over broad host TTY access. The UI keeps its
+    # inherited terminal, but interactive child programs cannot use PTYs.
+    export PI_NO_PTY=1
+    # Keep macOS stderr on the terminal so OMP can capture native diagnostics
+    # in its log while the TUI owns the viewport.
     ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
       export LANDSTRIP_EXPORT_HOST_PID=1
+      exec 2> >(${pkgs.gnugrep}/bin/grep --text --line-buffered -Ev ${pkgs.lib.escapeShellArg permissions.stderrFilter})
     ''}
     exec ${landstrip}/bin/landstrip run --shield ${
       if pkgs.stdenv.hostPlatform.isDarwin then "seatbelt" else "container"
     } -p ${permissions.landstripPolicy} -- \
-      ${pkgs.omp}/bin/omp "$@" \
-      2> >(${pkgs.gnugrep}/bin/grep --text --line-buffered -Ev ${pkgs.lib.escapeShellArg permissions.stderrFilter})
+      ${pkgs.omp}/bin/omp "$@"
   '';
 in
 {

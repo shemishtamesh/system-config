@@ -24,7 +24,10 @@ then
         ./sigwinch.patch
         ./host-pid.patch
       ]
-      ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ ./macos-voice.patch ];
+      ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+        ./macos-terminal.patch
+        ./macos-voice.patch
+      ];
     cargoBuildFlags = [
       "--bin"
       "landstrip"
