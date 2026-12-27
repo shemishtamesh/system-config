@@ -39,6 +39,16 @@ let
 
     rm ${sesh_fzf_recycle_flag} || true
   '';
+  pasteImage = pkgs.writeShellApplication {
+    name = "tmux-paste-image";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.tmux
+    ]
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.wl-clipboard ]
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ pkgs.pngpaste ];
+    text = builtins.readFile ./paste-image.sh;
+  };
   cliamp = "${pkgs.cliamp}/bin/cliamp";
   palette = config.lib.stylix.colors.withHashtag;
 
@@ -196,6 +206,9 @@ in
         bind-key "C-c" display-popup -E 'echo "project to clone:" && ${sesh} clone --cmdDir "$HOME/projects" $(head -n 1) || tmux display-message "Already exists"'
         bind-key "M-c" display-popup -E 'echo "test to clone:" && ${sesh} clone --cmdDir "$HOME/tests" $(head -n 1) || tmux display-message "Already exists"'
         bind-key "C-S-x" kill-session
+
+        # Read the host clipboard only on an explicit user keypress.
+        bind-key C-v run-shell -b '${pasteImage}/bin/tmux-paste-image "#{pane_id}"'
 
         # set the clipboard via OSC52
         set -g set-clipboard on

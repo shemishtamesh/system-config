@@ -123,6 +123,8 @@ let
     "~/.databrickscfg"
   ]
   ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+    # /tmp resolves here on macOS; allow only explicit host-side image pastes.
+    "/private/tmp/pasted-images"
     # Native addons load Apple frameworks lazily. Keep this read-only and
     # scoped to framework directories rather than allowing all of /System.
     "/System/Library/Frameworks"
@@ -134,6 +136,8 @@ let
     "/System/Library/Services/AppleSpell.service"
   ]
   ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    # Explicit host-side tmux image pastes; no compositor access.
+    "/tmp/pasted-images"
     "/proc/sys/vm/overcommit_memory"
     "/run/user/[0-9]*/pulse/native"
     # Landstrip checks both resolved and lexical paths for Bun's maps read.

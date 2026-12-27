@@ -161,7 +161,7 @@ in
 {
   sops.secrets = providers.secretDeclarations;
 
-  # Keep ccmux's runtime preferences writable; only Stylix owns the theme.
+  # Keep runtime preferences writable; manage the theme and worktree location.
   home.activation.ccmuxTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run ${pkgs.writeShellScript "ccmux-stylix-theme" ''
       set -euo pipefail
@@ -175,7 +175,8 @@ in
         else
           printf '{}\n'
         fi
-      } | ${pkgs.jq}/bin/jq --slurpfile theme ${ccmuxTheme} '.theme = $theme[0]' > "$temporary"
+      } | ${pkgs.jq}/bin/jq --slurpfile theme ${ccmuxTheme} \
+        '.theme = $theme[0] | .worktree.path = ".worktrees/{name}"' > "$temporary"
       ${pkgs.coreutils}/bin/mv "$temporary" "$preferences"
     ''}
   '';
