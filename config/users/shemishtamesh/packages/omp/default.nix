@@ -34,15 +34,39 @@ let
       shape = "band";
       tokenRate = true;
       providerIcon = true;
+      usage = true;
+      cost = false;
+      bar = [
+        "mode"
+        "path"
+        "git"
+        "pr"
+        "collab"
+        "stream"
+        "usage"
+      ];
     };
     statusLine = {
       preset = "custom";
-      separator = "powerline";
+      separator = "ascii";
       showHookStatus = true;
       compactThinkingLevel = true;
       transparent = true;
       sessionAccent = true;
       contextLine = "embedded";
+      leftSegments = [
+        "vim"
+        "model"
+        "mode"
+        "path"
+        "git"
+        "pr"
+      ];
+      rightSegments = [
+        "session_name"
+        "usage"
+        "context_pct"
+      ];
     };
     tui = {
       codeFrame = true;
